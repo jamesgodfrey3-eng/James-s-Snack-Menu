@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>James's Snack Menu 🍿🍭</title>
+
+  <!-- Google Fonts: Fredoka (playful display) & Nunito (clean readable body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'cursive', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            ink: '#1E1B2E',
+            sunny: '#FFD166',
+            coral: '#FF6B6B',
+            tealpop: '#06D6A0',
+            grape: '#8338EC',
+            skyfun: '#3A86FF',
+            peach: '#FFBE98'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base & fallback styles to guarantee vibrant candy-shop styling immediately */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #FFFDF7;
+      color: #1E1B2E;
+      font-family: 'Nunito', sans-serif;
+      background-image:
+        radial-gradient(#FFD166 1.5px, transparent 1.5px),
+        radial-gradient(#FF6B6B 1.5px, #FFFDF7 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Neobrutalist Candy-Shop Cards & Buttons */
+    .pop-card {
+      background-color: #FFFFFF;
+      border: 3px solid #1E1B2E;
+      border-radius: 1.5rem;
+      box-shadow: 5px 5px 0px #1E1B2E;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pop-card-hover:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px #1E1B2E;
+    }
+
+    .pop-btn {
+      border: 3px solid #1E1B2E;
+      border-radius: 9999px;
+      box-shadow: 3px 3px 0px #1E1B2E;
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-weight: 700;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .pop-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #1E1B2E;
+    }
+
+    .pop-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #1E1B2E;
+    }
+
+    .pop-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .pop-pill {
+      border: 2.5px solid #1E1B2E;
+      box-shadow: 2px 2px 0px #1E1B2E;
+    }
+
+    /* Playful floating snack animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-7px) rotate(5deg); }
+    }
+
+    .float-snack {
+      display: inline-block;
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    .float-snack-delay {
+      display: inline-block;
+      animation: floatSlow 3.6s ease-in-out 0.9s infinite;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFDF7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FFD166;
+      border: 2px solid #1E1B2E;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-sunny/95 backdrop-blur-md border-b-4 border-ink">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-12 h-12 rounded-2xl bg-coral border-3 border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-2xl group-hover:rotate-6 transition-transform">
+          🍿
+        </div>
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink leading-none">
+            James's Snack Menu
+          </h1>
+          <p class="text-xs font-extrabold text-ink/80 mt-0.5">
+            Fresh Snacks • Live Stock • Cash Only 💵
+          </p>
+        </div>
+      </a>
+
+      <!-- Top Right Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Public Order Snacks Button -->
+        <button id="open-order-nav-btn" type="button" class="pop-btn bg-tealpop hover:bg-emerald-400 text-ink px-4 py-2.5 text-sm sm:text-base flex items-center gap-2">
+          <span>🛒 Order Snacks</span>
+          <span id="nav-cart-badge" class="hidden bg-ink text-sunny text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <!-- Check Order Status & Messages from James Button -->
+        <button id="open-status-nav-btn" type="button" class="pop-btn bg-sunny hover:bg-amber-300 text-ink px-4 py-2.5 text-sm sm:text-base flex items-center gap-2">
+          <span>📬 My Order</span>
+          <span id="nav-msg-badge" class="hidden bg-coral text-white text-xs font-extrabold px-2 py-0.5 rounded-full border border-ink">!</span>
+        </button>
+
+        <!-- Owner Login Button (Shown when logged out) -->
+        <button id="owner-login-btn" type="button" class="pop-btn bg-white hover:bg-cream text-ink px-4 py-2.5 text-sm sm:text-base flex items-center gap-2">
+          <span>🔑 Owner Login</span>
+        </button>
+
+        <!-- Owner Active Controls (Shown ONLY when James is logged in) -->
+        <div id="owner-nav-controls" class="hidden flex items-center gap-2">
+          <span class="pop-pill bg-grape text-white font-display font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full">
+            👑 James (Owner)
+          </span>
+          <button id="owner-logout-btn" type="button" class="pop-btn bg-coral hover:bg-red-400 text-white px-3.5 py-2 text-xs sm:text-sm">
+            Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Page Content -->
+  <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
+
+    <!-- Hero Banner -->
+    <section class="pop-card bg-gradient-to-br from-sunny via-amber-200 to-peach p-6 sm:p-8 relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="pop-pill bg-white text-ink font-display font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full">
+              🎉 Open for Snack Orders!
+            </span>
+            <span class="pop-pill bg-coral text-white font-display font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full">
+              💵 CASH ONLY — NO COINS!
+            </span>
+          </div>
+
+          <h2 class="font-display text-3xl sm:text-5xl font-bold text-ink leading-tight">
+            Craving Something Sweet, Crunchy, or Spicy? <span class="float-snack">🍫</span><span class="float-snack-delay">🍜</span>
+          </h2>
+
+          <p class="text-sm sm:text-base font-bold text-ink/90 leading-relaxed">
+            Check live snack stock below, see what's fresh right now, and place your order for pickup at
+            <span class="font-extrabold">Cafeteria (preferred)</span>,
+            <span class="font-extrabold">H wing</span>,
+            <span class="font-extrabold">Reese's classroom</span>, or
+            <span class="font-extrabold">West gym</span>.
+            <strong class="block mt-1 text-coral font-black">⚠️ Reminder: I don't take coins — only cash!</strong>
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button id="open-order-hero-btn" type="button" class="pop-btn bg-grape hover:bg-purple-600 text-white px-6 py-3 text-base sm:text-lg flex items-center gap-2">
+              <span>🛒 Place an Order</span>
+            </button>
+            <a href="#menu-section" class="pop-btn bg-white hover:bg-cream text-ink px-5 py-3 text-sm sm:text-base">
+              👀 Browse Menu
+            </a>
+          </div>
+
+          <!-- Live Order Slot Availability Bar -->
+          <div id="hero-slots-summary" class="pt-1 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+            <!-- Populated dynamically with Morning (7), First break (2), Lunch (5) spots -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JAMES'S OWNER COMMAND CENTER (Strictly Hidden Unless Signed In as James) -->
+    <section id="owner-command-center" class="hidden pop-card bg-grape/10 border-4 border-ink p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-3 border-ink pb-4">
+        <div>
+          <span class="pop-pill bg-grape text-white font-display font-bold text-xs px-3 py-1 rounded-full">
+            👑 OWNER ONLY CONTROLS
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-2">
+            James's Snack Command Center
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-ink/75">
+            Only you can edit snacks, update stock amounts, post menu updates, and manage orders.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="toggle-visitor-preview-btn" type="button" class="pop-btn bg-white hover:bg-sunny text-ink px-4 py-2.5 text-xs sm:text-sm">
+            👁️ Preview Visitor View
+          </button>
+          <button id="open-add-snack-btn" type="button" class="pop-btn bg-tealpop hover:bg-emerald-400 text-ink px-5 py-2.5 text-sm sm:text-base">
+            ➕ Add New Snack
+          </button>
+        </div>
+      </div>
+
+      <!-- Visitor Preview Notice (Shown when James clicks Preview Visitor View) -->
+      <div id="visitor-preview-banner" class="hidden bg-sunny border-3 border-ink rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <p class="font-bold text-sm text-ink">
+          👀 <strong>Visitor Preview Active:</strong> Edit buttons on snack cards are temporarily hidden so you can see what everyone else sees.
+        </p>
+        <button id="exit-visitor-preview-btn" type="button" class="pop-btn bg-ink text-white px-4 py-1.5 text-xs">
+          Back to Owner Edit Mode
+        </button>
+      </div>
+
+      <!-- Command Center Grid: Post Menu Update + Incoming Buyer Orders -->
+      <div id="owner-tools-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Post Live Menu Update -->
+        <div class="bg-white border-3 border-ink rounded-2xl p-4 sm:p-5 shadow-[4px_4px_0px_#1E1B2E] space-y-3">
+          <h3 class="font-display text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
+            <span>📢</span> Post a Menu Update
+          </h3>
+          <p class="text-xs font-bold text-ink/70">
+            Let everyone know what just restocked, where you are, or today's specials.
+          </p>
+          <form id="post-update-form" class="space-y-3">
+            <textarea
+              id="update-message-input"
+              rows="2"
+              maxlength="240"
+              required
+              placeholder="e.g., Fresh Buldak noodles & sour gummies just arrived! Come find me at lunch 🍜🔥"
+              class="w-full bg-cream border-2.5 border-ink rounded-xl p-3 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+            ></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <select id="update-tag-select" class="bg-cream border-2.5 border-ink rounded-xl px-3 py-2 font-bold text-xs sm:text-sm">
+                <option value="🔥 Restock Alert">🔥 Restock Alert</option>
+                <option value="📍 Location Update">📍 Location Update</option>
+                <option value="⚡ Flash Deal">⚡ Flash Deal</option>
+                <option value="📢 Menu News">📢 Menu News</option>
+              </select>
+              <button type="submit" class="pop-btn bg-sunny hover:bg-amber-300 text-ink px-5 py-2 text-sm">
+                Post Update
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Buyer Orders Queue -->
+        <div class="bg-white border-3 border-ink rounded-2xl p-4 sm:p-5 shadow-[4px_4px_0px_#1E1B2E] flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-ink flex items-center gap-2">
+                <span>🧾</span> Incoming Snack Orders
+                <span id="orders-count-badge" class="bg-coral text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full border-2 border-ink">0</span>
+              </h3>
+              <span class="text-xs font-extrabold text-teal-700 bg-tealpop/20 px-2.5 py-1 rounded-full border border-ink">
+                💵 Cash Only
+              </span>
+            </div>
+
+            <!-- Owner View of Slot Limits -->
+            <div id="owner-slot-counts-bar" class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div id="owner-orders-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+            <p class="text-xs font-bold text-ink/60 italic py-4 text-center">
+              No orders yet! When someone orders snacks, their name, items, location, and time appear right here.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Menu Updates & Announcements Section (Visible to Everyone) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink flex items-center gap-2">
+          <span>📣</span> Menu Updates & Announcements
+        </h2>
+        <span id="live-sync-pill" class="text-xs font-extrabold bg-white border-2 border-ink px-3 py-1 rounded-full shadow-[2px_2px_0px_#1E1B2E] inline-flex items-center gap-1.5">
+          <span id="live-sync-dot" class="w-2.5 h-2.5 rounded-full bg-tealpop inline-block animate-pulse"></span>
+          <span id="live-sync-text">Live Sync</span>
+        </span>
+      </div>
+
+      <div id="updates-feed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Main Snack Menu Section -->
+    <section id="menu-section" class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink flex items-center gap-2">
+            <span>🍭</span> Today's Snack Menu
+          </h2>
+          <p class="text-sm font-bold text-ink/75 mt-1">
+            Tap <strong>🛒 Order</strong> on any snack to reserve it for Morning, First break, or Lunch.
+          </p>
+        </div>
+
+        <!-- Search & In-Stock Filter -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 sm:flex-initial">
+            <input
+              id="menu-search-input"
+              type="text"
+              placeholder="Search snacks, noodles, spicy..."
+              class="w-full sm:w-64 bg-white border-3 border-ink rounded-full pl-4 pr-9 py-2 font-bold text-sm shadow-[3px_3px_0px_#1E1B2E] focus:outline-none focus:ring-2 focus:ring-grape"
+            />
+            <span class="absolute right-3.5 top-2.5 text-sm pointer-events-none">🔍</span>
+          </div>
+
+          <label class="pop-pill bg-white px-3.5 py-2 rounded-full flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm font-extrabold">
+            <input id="in-stock-only-checkbox" type="checkbox" class="w-4 h-4 accent-grape rounded" />
+            <span>In Stock Only</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Dynamic Category Filter Pills -->
+      <div id="category-filter-bar" class="flex flex-wrap items-center gap-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Snack Cards Grid -->
+      <div id="snacks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-snacks-state" class="hidden pop-card bg-white p-8 text-center space-y-3">
+        <div class="text-5xl">🕵️‍♂️🍿</div>
+        <h3 id="empty-snacks-title" class="font-display text-2xl font-bold text-ink">No snacks match that filter!</h3>
+        <p id="empty-snacks-subtitle" class="text-sm font-bold text-ink/70">Try clearing your search or switching back to "All Snacks".</p>
+        <button id="reset-filters-btn" type="button" class="pop-btn bg-sunny text-ink px-5 py-2 text-sm">
+          Show All Snacks
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 bg-ink text-cream border-t-4 border-sunny py-6 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div>
+        <p class="font-display text-lg font-bold text-sunny">🍿 James's Snack Menu</p>
+        <p class="text-xs font-bold text-cream/80">
+          Pickup at Cafeteria (preferred), H wing, Reese's classroom, or West gym • Morning, First break, or Lunch.
+        </p>
+      </div>
+      <div class="bg-coral text-white font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-full border-2 border-cream">
+        💵 Cash Only — No Coins!
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: OWNER LOGIN MODAL (James Only)                               -->
+  <!-- ===================================================================== -->
+  <div id="owner-login-modal" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="pop-card bg-cream w-full max-w-md p-6 space-y-5 relative">
+      <div class="flex items-center justify-between border-b-3 border-ink pb-3">
+        <h3 class="font-display text-2xl font-bold text-ink flex items-center gap-2">
+          <span>🔑</span> Owner Login
+        </h3>
+        <button id="close-login-modal-btn" type="button" class="w-9 h-9 rounded-full bg-coral text-white border-2 border-ink font-black flex items-center justify-center hover:scale-105 transition">
+          ✕
+        </button>
+      </div>
+
+      <form id="owner-login-form" class="space-y-4">
+        <div>
+          <label for="owner-password-input" class="block font-display font-bold text-sm mb-1.5">
+            Enter Owner Password
+          </label>
+          <input
+            id="owner-password-input"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter password..."
+            class="w-full bg-white border-3 border-ink rounded-xl px-4 py-3 font-bold text-base focus:outline-none focus:ring-2 focus:ring-grape"
+          />
+          <p id="owner-login-error" class="hidden text-xs font-extrabold text-coral mt-1.5">
+            ❌ Wrong password! Only James can log in to edit the menu.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" id="cancel-login-btn" class="pop-btn bg-white text-ink px-4 py-2.5 text-sm">
+            Cancel
+          </button>
+          <button type="submit" class="pop-btn bg-tealpop hover:bg-emerald-400 text-ink px-6 py-2.5 text-sm sm:text-base">
+            Unlock Owner Mode
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADD / EDIT SNACK MODAL (James Only)                          -->
+  <!-- ===================================================================== -->
+  <div id="snack-editor-modal" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="pop-card bg-cream w-full max-w-2xl p-5 sm:p-6 space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-3 border-ink pb-3">
+        <h3 id="snack-modal-title" class="font-display text-2xl font-bold text-ink">
+          ➕ Add New Snack
+        </h3>
+        <button id="close-snack-modal-btn" type="button" class="w-9 h-9 rounded-full bg-coral text-white border-2 border-ink font-black flex items-center justify-center hover:scale-105 transition">
+          ✕
+        </button>
+      </div>
+
+      <form id="snack-editor-form" class="space-y-4">
+        <input type="hidden" id="snack-edit-id" value="" />
+
+        <!-- Custom Emoji Studio -->
+        <div class="bg-white border-3 border-ink rounded-2xl p-4 space-y-3 shadow-[3px_3px_0px_#1E1B2E]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="font-display font-bold text-sm text-ink">
+              🎨 Custom Emoji Studio
+            </label>
+            <button id="toggle-emoji-vault-btn" type="button" class="pop-pill bg-sunny hover:bg-amber-300 text-ink font-display font-bold text-xs px-3 py-1 rounded-full">
+              ✨ More Emojis
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <!-- Live Auto-Scaled Preview Box -->
+            <div id="emoji-live-preview" class="w-20 h-20 shrink-0 rounded-2xl bg-sunny/35 border-3 border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center text-4xl leading-none whitespace-nowrap overflow-hidden select-none mx-auto sm:mx-0">
+              🍿
+            </div>
+
+            <!-- Custom Emoji Input + Save Favorite -->
+            <div class="flex-1 space-y-2">
+              <div class="flex items-center gap-2">
+                <input
+                  id="snack-emoji-input"
+                  type="text"
+                  maxlength="12"
+                  value="🍿"
+                  placeholder="Type or paste emoji (e.g. 🍜 or 🌶️🔥)"
+                  class="flex-1 bg-cream border-2.5 border-ink rounded-xl px-3 py-2 font-bold text-base focus:outline-none focus:ring-2 focus:ring-grape"
+                />
+                <button id="save-custom-emoji-btn" type="button" class="pop-btn bg-tealpop text-ink px-3.5 py-2 text-xs whitespace-nowrap">
+                  + Save
+                </button>
+              </div>
+              <p class="text-[11px] font-bold text-ink/70">
+                Tip: Paste any emoji or 2-emoji combo like <span class="bg-sunny/50 px-1.5 py-0.5 rounded">🌶️🔥</span> or <span class="bg-sunny/50 px-1.5 py-0.5 rounded">🍜🥢</span> — it auto-fits cleanly!
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Emoji Row -->
+          <div id="quick-emoji-row" class="flex flex-wrap gap-1.5 pt-1">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Saved Custom Emojis Row -->
+          <div id="saved-custom-emojis-wrapper" class="hidden pt-1 border-t-2 border-dashed border-ink/20">
+            <span class="block text-[11px] font-extrabold text-grape mb-1">⭐ My Custom Saved Emojis:</span>
+            <div id="saved-custom-emojis-row" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Expandable Emoji Vault -->
+          <div id="emoji-vault-panel" class="hidden pt-2 border-t-2 border-ink/20 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-ink">Tap an emoji to pick:</span>
+              <label class="flex items-center gap-1.5 text-xs font-extrabold text-grape cursor-pointer select-none">
+                <input id="emoji-combo-mode-checkbox" type="checkbox" class="w-3.5 h-3.5 accent-grape" />
+                <span>Combo Mode (Append)</span>
+              </label>
+            </div>
+            <div id="emoji-vault-grid" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5 max-h-36 overflow-y-auto p-1 bg-cream rounded-xl border-2 border-ink/20">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Snack Name & Price -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="snack-name-input" class="block font-display font-bold text-sm mb-1">Snack Name *</label>
+            <input
+              id="snack-name-input"
+              type="text"
+              required
+              maxlength="60"
+              placeholder="e.g., Buldak Spicy Chicken Noodles"
+              class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+            />
+          </div>
+
+          <div>
+            <label for="snack-price-input" class="block font-display font-bold text-sm mb-1">Price ($) *</label>
+            <input
+              id="snack-price-input"
+              type="text"
+              required
+              maxlength="12"
+              placeholder="e.g., 3.00"
+              class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+            />
+          </div>
+        </div>
+
+        <!-- Category, Stock Amount & Highlight Badge -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="snack-category-select" class="block font-display font-bold text-sm mb-1">Category *</label>
+            <select id="snack-category-select" class="w-full bg-white border-2.5 border-ink rounded-xl px-3 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape">
+              <!-- Populated dynamically with all 27 categories including Noodles -->
+            </select>
+          </div>
+
+          <div>
+            <label for="snack-stock-input" class="block font-display font-bold text-sm mb-1">Stock Amount *</label>
+            <input
+              id="snack-stock-input"
+              type="number"
+              min="0"
+              max="9999"
+              required
+              value="10"
+              class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+            />
+          </div>
+
+          <div>
+            <label for="snack-badge-input" class="block font-display font-bold text-sm mb-1">Fun Highlight Tag</label>
+            <select id="snack-badge-input" class="w-full bg-white border-2.5 border-ink rounded-xl px-3 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape">
+              <option value="">None</option>
+              <option value="🔥 Hot Seller">🔥 Hot Seller</option>
+              <option value="🆕 New Drop">🆕 New Drop</option>
+              <option value="⭐ James's Pick">⭐ James's Pick</option>
+              <option value="⚡ Limited">⚡ Limited</option>
+              <option value="🌶️ Extra Spicy">🌶️ Extra Spicy</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label for="snack-desc-input" class="block font-display font-bold text-sm mb-1">Short Description</label>
+          <input
+            id="snack-desc-input"
+            type="text"
+            maxlength="120"
+            placeholder="e.g., Super savory instant ramen cup — comes with chopsticks!"
+            class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+          />
+        </div>
+
+        <!-- Save / Cancel Buttons -->
+        <div class="flex items-center justify-end gap-3 pt-2 border-t-2 border-ink/15">
+          <button type="button" id="cancel-snack-modal-btn" class="pop-btn bg-white text-ink px-5 py-2.5 text-sm">
+            Cancel
+          </button>
+          <button type="submit" class="pop-btn bg-tealpop hover:bg-emerald-400 text-ink px-6 py-2.5 text-sm sm:text-base">
+            💾 Save Snack
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: BUYER ORDER SNACKS MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="order-modal" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="pop-card bg-cream w-full max-w-2xl p-5 sm:p-6 space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-3 border-ink pb-3">
+        <div>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-ink flex items-center gap-2">
+            <span>🛒</span> Order Snacks from James
+          </h3>
+          <p class="text-xs font-extrabold text-coral mt-0.5">
+            💵 Cash Only — No Coins! I don't take coins, only cash.
+          </p>
+        </div>
+        <button id="close-order-modal-btn" type="button" class="w-9 h-9 rounded-full bg-coral text-white border-2 border-ink font-black flex items-center justify-center hover:scale-105 transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Order Form View -->
+      <form id="buyer-order-form" class="space-y-4">
+        <!-- Cash Only Alert Banner -->
+        <div class="bg-sunny/60 border-3 border-ink rounded-2xl p-3.5 flex items-center gap-3">
+          <span class="text-2xl sm:text-3xl">💵</span>
+          <div class="text-xs sm:text-sm font-extrabold text-ink">
+            Payment Rule: <span class="text-coral uppercase">I don't take coins — only cash!</span> Please bring bills when we meet.
+          </div>
+        </div>
+
+        <!-- Buyer Name -->
+        <div>
+          <label for="order-buyer-name" class="block font-display font-bold text-sm mb-1">
+            Your Name *
+          </label>
+          <input
+            id="order-buyer-name"
+            type="text"
+            required
+            maxlength="50"
+            placeholder="Enter your name so James knows who you are..."
+            class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+          />
+        </div>
+
+        <!-- Meeting Location & Meeting Time (Strictly Limited Options) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="order-meet-location" class="block font-display font-bold text-sm mb-1">
+              Where to meet *
+            </label>
+            <select
+              id="order-meet-location"
+              required
+              class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+            >
+              <option value="Cafeteria (preferred)">Cafeteria (preferred)</option>
+              <option value="H wing">H wing</option>
+              <option value="Reese's classroom">Reese's classroom</option>
+              <option value="West gym">West gym</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="order-meet-time" class="block font-display font-bold text-sm mb-1">
+              When do you want to meet? *
+            </label>
+            <select
+              id="order-meet-time"
+              required
+              class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2.5 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+            >
+              <option value="Morning">Morning (7 spots left)</option>
+              <option value="First break">First break (2 spots left)</option>
+              <option value="Lunch">Lunch (5 spots left)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Time Slot Caps Indicator -->
+        <div id="order-slot-status-pills" class="flex flex-wrap items-center gap-2 bg-white border-2 border-ink/25 rounded-xl p-2.5 text-xs font-extrabold">
+          <!-- Populated dynamically -->
+        </div>
+        <p id="order-slot-error" class="hidden text-xs font-extrabold text-coral bg-coral/15 border-2 border-coral rounded-xl px-3 py-2">
+          ⚠️ That time slot just filled up! Please pick another available meeting time.
+        </p>
+
+        <!-- What You're Buying Selector -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-display font-bold text-sm text-ink">
+              What you're buying *
+            </label>
+            <span id="order-selected-count" class="text-xs font-extrabold text-grape">0 items selected</span>
+          </div>
+
+          <div id="order-items-selector" class="bg-white border-2.5 border-ink rounded-2xl p-3 space-y-2 max-h-56 overflow-y-auto">
+            <!-- Populated dynamically with available snacks -->
+          </div>
+
+          <p id="order-items-error" class="hidden text-xs font-extrabold text-coral">
+            ⚠️ Please select at least 1 snack before placing your order!
+          </p>
+        </div>
+
+        <!-- Estimated Cash Total & Submit -->
+        <div class="bg-ink text-cream rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="block text-xs font-bold text-sunny uppercase">Estimated Total (Cash Bills Only)</span>
+            <span id="order-total-display" class="font-display text-2xl sm:text-3xl font-bold text-white">$0.00</span>
+          </div>
+          <button id="order-submit-btn" type="submit" class="pop-btn bg-tealpop hover:bg-emerald-400 text-ink px-6 py-3 text-base">
+            ✅ Send Order to James
+          </button>
+        </div>
+      </form>
+
+      <!-- Order Confirmation Receipt View (Shown after submitting) -->
+      <div id="order-receipt-view" class="hidden space-y-4">
+        <div class="bg-tealpop/25 border-3 border-ink rounded-2xl p-5 text-center space-y-2">
+          <div class="text-5xl">🎉🍿</div>
+          <h4 class="font-display text-2xl font-bold text-ink">Order Sent to James!</h4>
+          <p class="text-sm font-bold text-ink/80">
+            Show up on time with cash bills ready! Check <strong>📬 My Order</strong> anytime for messages from James.
+          </p>
+        </div>
+
+        <div id="order-receipt-details" class="bg-white border-3 border-ink rounded-2xl p-4 space-y-2 text-sm font-bold shadow-[4px_4px_0px_#1E1B2E]">
+          <!-- Filled dynamically -->
+        </div>
+
+        <!-- Live Messages from James on this Order -->
+        <div id="receipt-live-owner-messages" class="hidden"></div>
+
+        <div class="bg-coral text-white border-3 border-ink rounded-2xl p-3 text-center font-display font-bold text-sm">
+          💵 Reminder: I don't take coins — only cash!
+        </div>
+
+        <div class="flex justify-end gap-2.5">
+          <button id="order-another-btn" type="button" class="pop-btn bg-sunny text-ink px-5 py-2.5 text-sm">
+            🛒 Place Another Order
+          </button>
+          <button id="done-receipt-btn" type="button" class="pop-btn bg-ink text-white px-5 py-2.5 text-sm">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: BUYER ORDER STATUS & MESSAGES FROM JAMES (READ-ONLY)         -->
+  <!-- ===================================================================== -->
+  <div id="order-status-modal" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="pop-card bg-cream w-full max-w-xl p-5 sm:p-6 space-y-4 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-3 border-ink pb-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-ink flex items-center gap-2">
+            <span>📬</span> My Order & Messages from James
+          </h3>
+          <p class="text-xs font-bold text-ink/75 mt-0.5">
+            See if James sent an update about running late or rescheduling your pickup.
+          </p>
+        </div>
+        <button id="close-status-modal-btn" type="button" class="w-9 h-9 rounded-full bg-coral text-white border-2 border-ink font-black flex items-center justify-center hover:scale-105 transition">
+          ✕
+        </button>
+      </div>
+
+      <div>
+        <label for="status-search-name" class="block font-display font-bold text-xs sm:text-sm mb-1">
+          Filter by Your Name
+        </label>
+        <input
+          id="status-search-name"
+          type="text"
+          placeholder="Type your name to find your order..."
+          class="w-full bg-white border-2.5 border-ink rounded-xl px-3.5 py-2 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-grape"
+        />
+      </div>
+
+      <div id="buyer-status-orders-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="close-status-footer-btn" type="button" class="pop-btn bg-ink text-white px-5 py-2 text-sm">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (Firebase Live Sync + Instant Local Resilience)     -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Owner password configuration
+    const OWNER_PASSCODE = "JamesSellsSnacks091520112627";
+
+    // Strict per-time-slot order limits
+    const SLOT_LIMITS = {
+      'Morning': 7,
+      'First break': 2,
+      'Lunch': 5
+    };
+
+    // All 27 Snack Categories (including Noodles!)
+    const SNACK_CATEGORIES = [
+      { value: 'Sweet Treats', label: '🍭 Sweet Treats' },
+      { value: 'Crunchy & Salty', label: '🥨 Crunchy & Salty' },
+      { value: 'Drinks & Sips', label: '🥤 Drinks & Sips' },
+      { value: 'Special Combos', label: '🎁 Special Combos' },
+      { value: 'Noodles', label: '🍜 Noodles' },
+      { value: 'Chocolates & Truffles', label: '🍫 Chocolates & Truffles' },
+      { value: 'Gummies & Sour Candy', label: '🍬 Gummies & Sour Candy' },
+      { value: 'Cookies & Brownies', label: '🍪 Cookies & Brownies' },
+      { value: 'Pastries & Donuts', label: '🍩 Pastries & Donuts' },
+      { value: 'Ice Cream & Frozen Treats', label: '🍦 Ice Cream & Frozen Treats' },
+      { value: 'Chips & Crisps', label: '🥔 Chips & Crisps' },
+      { value: 'Popcorn & Kettle Corn', label: '🍿 Popcorn & Kettle Corn' },
+      { value: 'Crackers & Pretzels', label: '🧀 Crackers & Pretzels' },
+      { value: 'Nuts, Seeds & Trail Mix', label: '🥜 Nuts, Seeds & Trail Mix' },
+      { value: 'Spicy & Fiery Snacks', label: '🌶️ Spicy & Fiery Snacks' },
+      { value: 'Hot Bites & Mini Meals', label: '🍕 Hot Bites & Mini Meals' },
+      { value: 'Nachos & Dips', label: '🌮 Nachos & Dips' },
+      { value: 'Jerky & Protein Bites', label: '🥩 Jerky & Protein Bites' },
+      { value: 'Granola & Energy Bars', label: '⚡ Granola & Energy Bars' },
+      { value: 'Fruit & Healthy Bites', label: '🍓 Fruit & Healthy Bites' },
+      { value: 'Boba, Milkshakes & Smoothies', label: '🧋 Boba, Milkshakes & Smoothies' },
+      { value: 'Sodas & Fizzy Drinks', label: '🫧 Sodas & Fizzy Drinks' },
+      { value: 'Juice & Lemonade', label: '🍋 Juice & Lemonade' },
+      { value: 'Coffee, Tea & Cocoa', label: '☕ Coffee, Tea & Cocoa' },
+      { value: 'Energy & Sports Drinks', label: '🔋 Energy & Sports Drinks' },
+      { value: 'International & Rare Snacks', label: '🌏 International & Rare Snacks' },
+      { value: 'Mystery & Limited Drops', label: '🎲 Mystery & Limited Drops' }
+    ];
+
+    // Quick Emoji Picker Row
+    const QUICK_EMOJIS = ['🍿', '🍜', '🍩', '🍪', '🍫', '🍬', '🍭', '🥨', '🌶️', '🍕', '🥤', '🧋', '🍦', '🍟', '🧀', '🍓'];
+
+    // Full Emoji Vault for Custom Emoji Studio
+    const EMOJI_VAULT = [
+      '🍿', '🍜', '🍝', '🍲', '🥟', '🍣', '🍱', '🍙', '🍘', '🥡',
+      '🍫', '🍬', '🍭', '🍩', '🍪', '🧁', '🍰', '🎂', '🍮', '🍯',
+      '🍦', '🍧', '🍨', '🥧', '🧇', '🥞', '🥐', '🥨', '🥯', '🥖',
+      '🥔', '🍟', '🌮', '🌯', '🍕', '🌭', '🍔', '🥪', '🧀',
+      '🌶️', '🔥', '💥', '⚡', '🥜', '🌰', '🥓', '🥩', '🍗', '🍖',
+      '🍓', '🍒', '🍉', '🍑', '🍍', '🥭', '🍌', '🍎', '🍏', '🍋',
+      '🥤', '🧋', '🧃', '🥛', '☕', '🍵', '🧉', '🫧', '🧊', '🔋',
+      '🎁', '🎲', '⭐', '👑', '💎', '🌈', '🎉', '🚀', '🛸', '🐉'
+    ];
+
+    // Start with an empty menu so only James's added snacks appear
+    const SEED_SNACKS = [];
+
+    const SEED_UPDATES = [
+      {
+        id: 'upd-1',
+        tag: '📢 Menu News',
+        message: 'Welcome to James\'s Snack Menu! Check back for fresh snack drops — order for Morning, First break, or Lunch.',
+        createdAt: Date.now() - 1000 * 60 * 15
+      },
+      {
+        id: 'upd-2',
+        tag: '📍 Location Update',
+        message: 'Best place to meet is Cafeteria (preferred)! Remember: Cash bills only — no coins!',
+        createdAt: Date.now() - 1000 * 60 * 60
+      }
+    ];
+
+    // Application State (Synced live across all visitors via Firestore)
+    let isOwnerLoggedIn = false;
+    let isVisitorPreview = false;
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let inStockOnly = false;
+    let snacksList = [...SEED_SNACKS];
+    let updatesList = [...SEED_UPDATES];
+    let ordersList = [];
+    let savedCustomEmojis = ['🌶️🔥', '🍜🥢', '🍫🥜'];
+    let orderQuantities = {};
+    let lastPlacedOrderId = null;
+    let activeReplyOrderId = null;
+
+    // Firebase state
+    let db = null;
+    let firebaseUser = null;
+    let firebaseReady = false;
+    let firebaseInitPromise = null;
+    const appId = typeof __app_id !== 'undefined'
+      ? __app_id
+      : (typeof window !== 'undefined' && window.__app_id ? window.__app_id : 'default-app-id');
+
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, bgClass = 'bg-ink text-white') {
+      const container = $('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border-3 border-ink rounded-2xl px-4 py-3 shadow-[4px_4px_0px_#1E1B2E] font-bold text-sm ${bgClass} transition-all duration-200`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    // Count visual emoji graphemes so multi-emoji combos scale smoothly without wrapping/clipping
+    function getEmojiBoxTypography(emojiStr) {
+      const clean = String(emojiStr || '🍿').trim() || '🍿';
+      let count = 1;
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+        count = [...segmenter.segment(clean)].length;
+      } else {
+        count = Array.from(clean).length;
+      }
+      if (count <= 1) return 'text-4xl';
+      if (count === 2) return 'text-2xl tracking-tighter';
+      return 'text-lg tracking-tighter';
+    }
+
+    function getCategoryCardAccent(category) {
+      const c = String(category || '').toLowerCase();
+      if (c.includes('spicy') || c.includes('hot') || c.includes('nacho') || c.includes('jerky') || c.includes('noodle')) {
+        return 'bg-coral/20';
+      }
+      if (c.includes('drink') || c.includes('boba') || c.includes('soda') || c.includes('juice') || c.includes('coffee') || c.includes('energy')) {
+        return 'bg-skyfun/20';
+      }
+      if (c.includes('sweet') || c.includes('gumm') || c.includes('chocolat') || c.includes('cookie') || c.includes('pastr') || c.includes('ice cream')) {
+        return 'bg-grape/15';
+      }
+      if (c.includes('fruit') || c.includes('combo') || c.includes('mystery')) {
+        return 'bg-tealpop/20';
+      }
+      return 'bg-sunny/30';
+    }
+
+    function isAdminEditActive() {
+      return isOwnerLoggedIn && !isVisitorPreview;
+    }
+
+    // Calculate used & remaining order spots for Morning (7), First break (2), and Lunch (5)
+    function getSlotCounts() {
+      const counts = {
+        'Morning': { used: 0, max: SLOT_LIMITS['Morning'], remaining: SLOT_LIMITS['Morning'] },
+        'First break': { used: 0, max: SLOT_LIMITS['First break'], remaining: SLOT_LIMITS['First break'] },
+        'Lunch': { used: 0, max: SLOT_LIMITS['Lunch'], remaining: SLOT_LIMITS['Lunch'] }
+      };
+
+      ordersList.forEach((order) => {
+        const slot = order.meetTime;
+        if (counts[slot]) {
+          counts[slot].used += 1;
+          counts[slot].remaining = Math.max(0, counts[slot].max - counts[slot].used);
+        }
+      });
+
+      return counts;
+    }
+
+    function renderSlotAvailabilityUI() {
+      const counts = getSlotCounts();
+      const slotNames = ['Morning', 'First break', 'Lunch'];
+
+      // 1. Hero Banner Slots Summary
+      const heroBar = $('hero-slots-summary');
+      if (heroBar) {
+        heroBar.innerHTML = `<span class="text-ink/80">⏰ Order Spots Left:</span>` + slotNames.map((name) => {
+          const info = counts[name];
+          const isFull = info.remaining <= 0;
+          const badgeStyle = isFull
+            ? 'bg-coral/20 text-coral border-coral'
+            : 'bg-white text-ink border-ink';
+          return `
+            <span class="border-2 ${badgeStyle} rounded-full px-3 py-1">
+              ${escapeHtml(name)}: ${isFull ? 'FULL (0/' + info.max + ')' : info.remaining + '/' + info.max + ' left'}
+            </span>
+          `;
+        }).join('');
+      }
+
+      // 2. Owner Command Center Slot Counts Bar
+      const ownerBar = $('owner-slot-counts-bar');
+      if (ownerBar) {
+        ownerBar.innerHTML = slotNames.map((name) => {
+          const info = counts[name];
+          const isFull = info.remaining <= 0;
+          return `
+            <span class="border-2 border-ink rounded-full px-2.5 py-0.5 ${isFull ? 'bg-coral text-white' : 'bg-cream text-ink'}">
+              ${escapeHtml(name)}: ${info.used}/${info.max} booked
+            </span>
+          `;
+        }).join('');
+      }
+
+      // 3. Order Modal Select Options & Status Pills
+      const selectEl = $('order-meet-time');
+      const pillsEl = $('order-slot-status-pills');
+      const submitBtn = $('order-submit-btn');
+
+      if (selectEl) {
+        const prevVal = selectEl.value;
+        Array.from(selectEl.options).forEach((opt) => {
+          const info = counts[opt.value];
+          if (!info) return;
+          if (info.remaining <= 0) {
+            opt.disabled = true;
+            opt.textContent = `${opt.value} (FULL — 0/${info.max} spots left)`;
+          } else {
+            opt.disabled = false;
+            opt.textContent = `${opt.value} (${info.remaining} of ${info.max} spots left)`;
+          }
+        });
+
+        // If the currently selected option is disabled/full, switch to first open slot
+        if (counts[prevVal] && counts[prevVal].remaining <= 0) {
+          const firstOpen = slotNames.find(n => counts[n].remaining > 0);
+          if (firstOpen) {
+            selectEl.value = firstOpen;
+          }
+        }
+      }
+
+      const anySlotOpen = slotNames.some(n => counts[n].remaining > 0);
+      if (submitBtn) {
+        submitBtn.disabled = !anySlotOpen;
+        submitBtn.textContent = anySlotOpen ? '✅ Send Order to James' : '🚫 All Time Slots Full';
+      }
+
+      if (pillsEl) {
+        pillsEl.innerHTML = `<span class="text-ink/75">Spots Left:</span>` + slotNames.map((name) => {
+          const info = counts[name];
+          const isFull = info.remaining <= 0;
+          return `
+            <span class="px-2.5 py-0.5 rounded-full border-2 ${isFull ? 'bg-coral/20 text-coral border-coral' : 'bg-tealpop/25 text-ink border-ink'}">
+              ${escapeHtml(name)}: ${isFull ? 'FULL' : `${info.remaining}/${info.max}`}
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateNavMessageBadge() {
+      const badge = $('nav-msg-badge');
+      if (!badge) return;
+      const hasAnyOwnerMessage = ordersList.some(o => Array.isArray(o.ownerMessages) && o.ownerMessages.length > 0);
+      if (hasAnyOwnerMessage) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // RENDERING FUNCTIONS
+    // =========================================================================
+
+    function updateOwnerUI() {
+      const loginBtn = $('owner-login-btn');
+      const ownerNavControls = $('owner-nav-controls');
+      const commandCenter = $('owner-command-center');
+      const previewBanner = $('visitor-preview-banner');
+      const toolsGrid = $('owner-tools-grid');
+      const previewBtn = $('toggle-visitor-preview-btn');
+
+      if (isOwnerLoggedIn) {
+        loginBtn.classList.add('hidden');
+        ownerNavControls.classList.remove('hidden');
+        commandCenter.classList.remove('hidden');
+
+        if (isVisitorPreview) {
+          previewBanner.classList.remove('hidden');
+          toolsGrid.classList.add('hidden');
+          previewBtn.textContent = '✏️ Exit Visitor Preview';
+        } else {
+          previewBanner.classList.add('hidden');
+          toolsGrid.classList.remove('hidden');
+          previewBtn.textContent = '👁️ Preview Visitor View';
+        }
+      } else {
+        loginBtn.classList.remove('hidden');
+        ownerNavControls.classList.add('hidden');
+        commandCenter.classList.add('hidden');
+      }
+
+      renderSlotAvailabilityUI();
+      updateNavMessageBadge();
+      renderUpdatesFeed();
+      renderSnacksMenu();
+      renderOrdersList();
+    }
+
+    function renderUpdatesFeed() {
+      const feed = $('updates-feed');
+      const sorted = [...updatesList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (sorted.length === 0) {
+        feed.innerHTML = `
+          <div class="pop-card bg-white p-5 col-span-full text-center text-sm font-bold text-ink/70">
+            No menu announcements yet — check back soon! 🍿
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = sorted.map((item) => {
+        const timeText = item.createdAt
+          ? new Date(item.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+          : 'Just now';
+
+        const deleteBtnHtml = isAdminEditActive()
+          ? `<button type="button" data-delete-update="${escapeHtml(item.id)}" class="text-xs font-extrabold text-coral hover:underline ml-2">Delete</button>`
+          : '';
+
+        return `
+          <article class="pop-card bg-white p-4 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="pop-pill bg-sunny text-ink font-display font-bold text-xs px-3 py-0.5 rounded-full">
+                ${escapeHtml(item.tag || '📢 Menu Update')}
+              </span>
+              <div class="flex items-center">
+                <span class="text-[11px] font-extrabold text-ink/55">${escapeHtml(timeText)}</span>
+                ${deleteBtnHtml}
+              </div>
+            </div>
+            <p class="text-sm font-bold text-ink leading-snug">
+              ${escapeHtml(item.message)}
+            </p>
+          </article>
+        `;
+      }).join('');
+
+      feed.querySelectorAll('[data-delete-update]').forEach((btn) => {
+        btn.addEventListener('click', () => handleDeleteUpdate(btn.getAttribute('data-delete-update')));
+      });
+    }
+
+    function renderCategoryPills() {
+      const bar = $('category-filter-bar');
+      const usedCategories = new Set(snacksList.map(s => s.category).filter(Boolean));
+      const orderedCategories = SNACK_CATEGORIES.filter(c => usedCategories.has(c.value));
+
+      usedCategories.forEach(catVal => {
+        if (!orderedCategories.some(c => c.value === catVal)) {
+          orderedCategories.push({ value: catVal, label: catVal });
+        }
+      });
+
+      const allPillActive = activeCategory === 'All'
+        ? 'bg-ink text-sunny'
+        : 'bg-white hover:bg-sunny/40 text-ink';
+
+      let html = `
+        <button type="button" data-category-filter="All" class="pop-pill ${allPillActive} font-display font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full transition">
+          🌈 All Snacks (${snacksList.length})
+        </button>
+      `;
+
+      orderedCategories.forEach((cat) => {
+        const count = snacksList.filter(s => s.category === cat.value).length;
+        const isActive = activeCategory === cat.value;
+        const cls = isActive ? 'bg-grape text-white' : 'bg-white hover:bg-sunny/40 text-ink';
+        html += `
+          <button type="button" data-category-filter="${escapeHtml(cat.value)}" class="pop-pill ${cls} font-display font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full transition">
+            ${escapeHtml(cat.label)} (${count})
+          </button>
+        `;
+      });
+
+      bar.innerHTML = html;
+
+      bar.querySelectorAll('[data-category-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category-filter');
+          renderSnacksMenu();
+        });
+      });
+    }
+
+    function renderSnacksMenu() {
+      renderCategoryPills();
+
+      const grid = $('snacks-grid');
+      const emptyState = $('empty-snacks-state');
+
+      const filtered = snacksList.filter((snack) => {
+        const stockNum = Math.max(0, Number(snack.stock) || 0);
+        if (activeCategory !== 'All' && snack.category !== activeCategory) return false;
+        if (inStockOnly && stockNum <= 0) return false;
+        if (searchQuery.trim() !== '') {
+          const q = searchQuery.toLowerCase();
+          const hay = `${snack.name} ${snack.category} ${snack.description || ''} ${snack.badge || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        const titleEl = $('empty-snacks-title');
+        const subtitleEl = $('empty-snacks-subtitle');
+        const resetBtn = $('reset-filters-btn');
+
+        if (snacksList.length === 0) {
+          titleEl.textContent = 'No snacks on the menu yet!';
+          subtitleEl.textContent = isOwnerLoggedIn
+            ? 'Click "➕ Add New Snack" in your Command Center above to stock your menu!'
+            : 'James hasn\'t added any snacks yet — check back soon!';
+          resetBtn.classList.add('hidden');
+        } else {
+          titleEl.textContent = 'No snacks match that filter!';
+          subtitleEl.textContent = 'Try clearing your search or switching back to "All Snacks".';
+          resetBtn.classList.remove('hidden');
+        }
+
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((snack) => {
+        const stockNum = Math.max(0, Number(snack.stock) || 0);
+        const emojiText = snack.emoji || '🍿';
+        const emojiSizeClass = getEmojiBoxTypography(emojiText);
+        const accentBg = getCategoryCardAccent(snack.category);
+
+        let stockBadgeHtml = '';
+        if (stockNum <= 0) {
+          stockBadgeHtml = `<span class="inline-flex items-center gap-1 bg-coral/20 text-coral border-2 border-coral rounded-full px-2.5 py-0.5 text-xs font-black">❌ Sold Out (0 left)</span>`;
+        } else if (stockNum <= 5) {
+          stockBadgeHtml = `<span class="inline-flex items-center gap-1 bg-sunny/60 text-ink border-2 border-ink rounded-full px-2.5 py-0.5 text-xs font-black">⚠️ Low Stock • Only ${stockNum} left!</span>`;
+        } else {
+          stockBadgeHtml = `<span class="inline-flex items-center gap-1 bg-tealpop/25 text-ink border-2 border-ink rounded-full px-2.5 py-0.5 text-xs font-black">✅ ${stockNum} in stock</span>`;
+        }
+
+        const highlightBadgeHtml = snack.badge
+          ? `<span class="pop-pill bg-sunny text-ink font-display font-bold text-[11px] px-2.5 py-0.5 rounded-full">${escapeHtml(snack.badge)}</span>`
+          : '';
+
+        const ownerCardControls = isAdminEditActive()
+          ? `
+            <div class="pt-3 mt-2 border-t-2 border-dashed border-ink/20 space-y-2">
+              <div class="flex items-center justify-between gap-2 bg-cream border-2 border-ink rounded-xl px-2.5 py-1.5">
+                <span class="text-xs font-extrabold text-ink">Stock: <strong>${stockNum}</strong></span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-stock-delta="-1" data-snack-id="${escapeHtml(snack.id)}" class="w-7 h-7 rounded-lg bg-white border-2 border-ink font-black text-sm hover:bg-coral hover:text-white transition">−</button>
+                  <button type="button" data-stock-delta="1" data-snack-id="${escapeHtml(snack.id)}" class="w-7 h-7 rounded-lg bg-white border-2 border-ink font-black text-sm hover:bg-tealpop transition">+</button>
+                  <button type="button" data-stock-delta="5" data-snack-id="${escapeHtml(snack.id)}" class="px-2 h-7 rounded-lg bg-sunny border-2 border-ink font-black text-xs hover:bg-amber-300 transition">+5</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-edit-snack="${escapeHtml(snack.id)}" class="flex-1 pop-btn bg-white hover:bg-sunny text-ink py-1.5 text-xs">
+                  ✏️ Edit
+                </button>
+                <button type="button" data-delete-snack="${escapeHtml(snack.id)}" class="pop-btn bg-coral hover:bg-red-400 text-white px-3 py-1.5 text-xs">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          `
+          : '';
+
+        return `
+          <article class="pop-card pop-card-hover p-5 flex flex-col justify-between gap-3 ${stockNum <= 0 ? 'opacity-85' : ''}">
+            <div class="space-y-3">
+              <!-- Top Row: Auto-Scaled Emoji Box + Price -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-16 h-16 shrink-0 rounded-2xl ${accentBg} border-3 border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center ${emojiSizeClass} leading-none whitespace-nowrap overflow-hidden select-none">
+                  ${escapeHtml(emojiText)}
+                </div>
+
+                <div class="text-right space-y-1">
+                  <div class="inline-block bg-ink text-sunny font-display font-bold text-lg sm:text-xl px-3.5 py-1 rounded-2xl border-2 border-ink">
+                    $${escapeHtml(snack.price)}
+                  </div>
+                  ${highlightBadgeHtml ? `<div>${highlightBadgeHtml}</div>` : ''}
+                </div>
+              </div>
+
+              <!-- Category Tag -->
+              <div>
+                <span class="inline-block bg-cream border-2 border-ink/30 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-ink/80">
+                  ${escapeHtml(snack.category)}
+                </span>
+              </div>
+
+              <!-- Title & Description -->
+              <div>
+                <h3 class="font-display text-xl font-bold text-ink leading-snug">
+                  ${escapeHtml(snack.name)}
+                </h3>
+                <p class="text-xs sm:text-sm font-bold text-ink/75 mt-1 leading-relaxed">
+                  ${escapeHtml(snack.description || 'Fresh snack ready for pickup!')}
+                </p>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Stock Badge & Order Button -->
+            <div class="pt-2 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                ${stockBadgeHtml}
+                <button
+                  type="button"
+                  data-quick-order="${escapeHtml(snack.id)}"
+                  ${stockNum <= 0 ? 'disabled' : ''}
+                  class="pop-btn ${stockNum > 0 ? 'bg-tealpop hover:bg-emerald-400 text-ink' : 'bg-gray-200 text-gray-500'} px-4 py-1.5 text-xs sm:text-sm"
+                >
+                  ${stockNum > 0 ? '🛒 Order' : 'Sold Out'}
+                </button>
+              </div>
+
+              ${ownerCardControls}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-quick-order]').forEach((btn) => {
+        btn.addEventListener('click', () => openOrderModal(btn.getAttribute('data-quick-order')));
+      });
+
+      grid.querySelectorAll('[data-stock-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-snack-id');
+          const delta = Number(btn.getAttribute('data-stock-delta'));
+          handleQuickStockChange(id, delta);
+        });
+      });
+
+      grid.querySelectorAll('[data-edit-snack]').forEach((btn) => {
+        btn.addEventListener('click', () => openSnackEditorModal(btn.getAttribute('data-edit-snack')));
+      });
+
+      grid.querySelectorAll('[data-delete-snack]').forEach((btn) => {
+        btn.addEventListener('click', () => handleDeleteSnack(btn.getAttribute('data-delete-snack')));
+      });
+    }
+
+    function renderOrdersList() {
+      const container = $('owner-orders-list');
+      const badge = $('orders-count-badge');
+      badge.textContent = String(ordersList.length);
+      renderSlotAvailabilityUI();
+      updateNavMessageBadge();
+
+      if (ordersList.length === 0) {
+        container.innerHTML = `
+          <p class="text-xs font-bold text-ink/60 italic py-4 text-center">
+            No orders yet! When someone orders snacks, their name, items, location, and time appear right here.
+          </p>
+        `;
+        return;
+      }
+
+      const sorted = [...ordersList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      container.innerHTML = sorted.map((order) => {
+        const itemsSummary = (order.items || [])
+          .map(i => `${i.qty}× ${i.emoji || '🍿'} ${i.name}`)
+          .join(', ');
+
+        const messages = Array.isArray(order.ownerMessages) ? order.ownerMessages : [];
+        const sentMessagesHtml = messages.length > 0
+          ? `
+            <div class="bg-sunny/35 border-2 border-ink rounded-lg p-2 space-y-1">
+              <span class="block text-[10px] font-black uppercase text-grape">👑 Your Messages to ${escapeHtml(order.buyerName)}:</span>
+              ${messages.map(m => {
+                const t = m.sentAt ? new Date(m.sentAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+                return `<p class="text-xs font-extrabold text-ink">• "${escapeHtml(m.text)}" <span class="text-[10px] text-ink/60">(${escapeHtml(t)})</span></p>`;
+              }).join('')}
+            </div>
+          `
+          : '';
+
+        const isReplyOpen = isOwnerLoggedIn && activeReplyOrderId === order.id;
+        const ownerMessageControlsHtml = isOwnerLoggedIn
+          ? `
+            <div class="pt-1.5 border-t border-dashed border-ink/25 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-toggle-reply="${escapeHtml(order.id)}"
+                  class="bg-grape text-white border-2 border-ink rounded-full px-3 py-1 text-[11px] font-display font-bold hover:bg-purple-600 transition"
+                >
+                  ${isReplyOpen ? '✕ Close Message' : `💬 Message ${escapeHtml(order.buyerName)}`}
+                </button>
+
+                <button
+                  type="button"
+                  data-complete-order="${escapeHtml(order.id)}"
+                  class="bg-tealpop border-2 border-ink rounded-full px-2.5 py-1 text-[11px] font-extrabold text-ink hover:bg-emerald-400 transition"
+                >
+                  ✅ Done
+                </button>
+              </div>
+
+              ${isReplyOpen ? `
+                <div class="bg-white border-2 border-ink rounded-xl p-2.5 space-y-2">
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" data-quick-msg-order="${escapeHtml(order.id)}" data-quick-msg-text="Hey ${escapeHtml(order.buyerName)}, I'm gonna be a few minutes late! Hold tight ⏰" class="bg-sunny/60 hover:bg-sunny border border-ink rounded-full px-2 py-0.5 text-[10px] font-extrabold">
+                      ⏰ Gonna be late
+                    </button>
+                    <button type="button" data-quick-msg-order="${escapeHtml(order.id)}" data-quick-msg-text="Hey ${escapeHtml(order.buyerName)}, I have to reschedule our meetup — check back soon! 🔄" class="bg-coral/20 hover:bg-coral/35 border border-ink rounded-full px-2 py-0.5 text-[10px] font-extrabold">
+                      🔄 Have to reschedule
+                    </button>
+                    <button type="button" data-quick-msg-order="${escapeHtml(order.id)}" data-quick-msg-text="On my way to ${escapeHtml(order.location)} right now! 🏃‍♂️" class="bg-tealpop/30 hover:bg-tealpop/50 border border-ink rounded-full px-2 py-0.5 text-[10px] font-extrabold">
+                      🏃‍♂️ On my way!
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      id="owner-msg-input-${escapeHtml(order.id)}"
+                      maxlength="180"
+                      placeholder="Type a message to ${escapeHtml(order.buyerName)}..."
+                      class="flex-1 bg-cream border-2 border-ink rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-grape"
+                    />
+                    <button
+                      type="button"
+                      data-send-owner-msg="${escapeHtml(order.id)}"
+                      class="bg-ink text-sunny border-2 border-ink rounded-lg px-3 py-1.5 font-display font-bold text-xs hover:bg-grape hover:text-white transition"
+                    >
+                      Send
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `
+          : '';
+
+        return `
+          <div class="bg-cream border-2.5 border-ink rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-bold text-sm text-ink">
+                🧑 ${escapeHtml(order.buyerName)}
+              </span>
+              <span class="font-display font-bold text-xs bg-sunny border-2 border-ink px-2 py-0.5 rounded-full">
+                $${escapeHtml(order.total || '0.00')} Cash
+              </span>
+            </div>
+            <p class="text-xs font-extrabold text-ink/90">
+              ${escapeHtml(itemsSummary)}
+            </p>
+            <div class="text-[11px] font-extrabold text-grape">
+              📍 ${escapeHtml(order.location)} • ⏰ ${escapeHtml(order.meetTime)}
+            </div>
+            ${sentMessagesHtml}
+            ${ownerMessageControlsHtml}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-reply]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-reply');
+          activeReplyOrderId = activeReplyOrderId === id ? null : id;
+          renderOrdersList();
+          if (activeReplyOrderId) {
+            const inp = $(`owner-msg-input-${activeReplyOrderId}`);
+            if (inp) inp.focus();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-quick-msg-order]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-quick-msg-order');
+          const txt = btn.getAttribute('data-quick-msg-text');
+          handleSendOwnerMessage(id, txt);
+        });
+      });
+
+      container.querySelectorAll('[data-send-owner-msg]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-send-owner-msg');
+          const inp = $(`owner-msg-input-${id}`);
+          if (inp && inp.value.trim()) {
+            handleSendOwnerMessage(id, inp.value.trim());
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-complete-order]').forEach((btn) => {
+        btn.addEventListener('click', () => handleCompleteOrder(btn.getAttribute('data-complete-order')));
+      });
+    }
+
+    function renderReceiptLiveMessages() {
+      const box = $('receipt-live-owner-messages');
+      if (!box || !lastPlacedOrderId) return;
+      const order = ordersList.find(o => o.id === lastPlacedOrderId);
+      const messages = order && Array.isArray(order.ownerMessages) ? order.ownerMessages : [];
+
+      if (messages.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="bg-sunny border-3 border-ink rounded-2xl p-4 space-y-2 shadow-[4px_4px_0px_#1E1B2E]">
+          <div class="flex items-center gap-2 font-display font-bold text-base text-ink">
+            <span>👑</span> Message from James (Owner):
+          </div>
+          ${messages.map(m => {
+            const t = m.sentAt ? new Date(m.sentAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+            return `<p class="text-sm font-black text-ink bg-white border-2 border-ink rounded-xl px-3 py-2">"${escapeHtml(m.text)}" <span class="text-xs font-bold text-ink/60">(${escapeHtml(t)})</span></p>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBuyerOrderStatusModal() {
+      const listEl = $('buyer-status-orders-list');
+      if (!listEl) return;
+      const filterName = ($('status-search-name')?.value || '').trim().toLowerCase();
+
+      const matching = [...ordersList]
+        .sort((a, b) => {
+          if (a.id === lastPlacedOrderId) return -1;
+          if (b.id === lastPlacedOrderId) return 1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        })
+        .filter(o => !filterName || String(o.buyerName || '').toLowerCase().includes(filterName));
+
+      if (matching.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white border-2.5 border-ink rounded-2xl p-5 text-center space-y-1">
+            <p class="font-display font-bold text-base text-ink">No active orders found!</p>
+            <p class="text-xs font-bold text-ink/70">Place an order first, or check the spelling of your name.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = matching.map((order) => {
+        const itemsSummary = (order.items || [])
+          .map(i => `${i.qty}× ${i.emoji || '🍿'} ${i.name}`)
+          .join(', ');
+        const messages = Array.isArray(order.ownerMessages) ? order.ownerMessages : [];
+
+        const msgBlock = messages.length > 0
+          ? `
+            <div class="bg-sunny border-2.5 border-ink rounded-xl p-3 space-y-1.5">
+              <span class="inline-block bg-grape text-white font-display font-bold text-[11px] px-2.5 py-0.5 rounded-full">
+                👑 Update from James
+              </span>
+              ${messages.map(m => {
+                const t = m.sentAt ? new Date(m.sentAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+                return `<p class="text-xs sm:text-sm font-black text-ink">"${escapeHtml(m.text)}" <span class="text-[11px] font-bold text-ink/60">(${escapeHtml(t)})</span></p>`;
+              }).join('')}
+            </div>
+          `
+          : `
+            <p class="text-xs font-bold text-teal-800 bg-tealpop/20 border border-ink/30 rounded-lg px-2.5 py-1.5">
+              ✅ Scheduled on time! No delay or reschedule messages from James.
+            </p>
+          `;
+
+        return `
+          <div class="bg-white border-3 border-ink rounded-2xl p-4 space-y-2 shadow-[3px_3px_0px_#1E1B2E]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-bold text-base text-ink">
+                🧑 ${escapeHtml(order.buyerName)} ${order.id === lastPlacedOrderId ? '<span class="text-xs bg-tealpop px-2 py-0.5 rounded-full border border-ink ml-1">Your Order</span>' : ''}
+              </span>
+              <span class="font-display font-bold text-xs bg-ink text-sunny px-2.5 py-1 rounded-full">
+                $${escapeHtml(order.total || '0.00')} Cash
+              </span>
+            </div>
+            <p class="text-xs font-extrabold text-ink/85">${escapeHtml(itemsSummary)}</p>
+            <p class="text-xs font-extrabold text-grape">📍 ${escapeHtml(order.location)} • ⏰ ${escapeHtml(order.meetTime)}</p>
+            ${msgBlock}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // CUSTOM EMOJI STUDIO & SNACK EDITOR LOGIC
+    // =========================================================================
+
+    function populateCategoryDropdown() {
+      const select = $('snack-category-select');
+      select.innerHTML = SNACK_CATEGORIES.map(c =>
+        `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`
+      ).join('');
+    }
+
+    function updateEmojiLivePreview(val) {
+      const preview = $('emoji-live-preview');
+      const clean = String(val || '🍿').trim() || '🍿';
+      preview.textContent = clean;
+      preview.className = `w-20 h-20 shrink-0 rounded-2xl bg-sunny/35 border-3 border-ink shadow-[3px_3px_0px_#1E1B2E] flex items-center justify-center ${getEmojiBoxTypography(clean)} leading-none whitespace-nowrap overflow-hidden select-none mx-auto sm:mx-0`;
+    }
+
+    function applyPickedEmoji(emojiChar) {
+      const input = $('snack-emoji-input');
+      const isCombo = $('emoji-combo-mode-checkbox').checked;
+      if (isCombo) {
+        input.value = `${input.value}${emojiChar}`.slice(0, 12);
+      } else {
+        input.value = emojiChar;
+      }
+      updateEmojiLivePreview(input.value);
+    }
+
+    function renderEmojiStudio() {
+      const quickRow = $('quick-emoji-row');
+      quickRow.innerHTML = QUICK_EMOJIS.map(e =>
+        `<button type="button" data-pick-emoji="${e}" class="w-9 h-9 rounded-xl bg-cream hover:bg-sunny border-2 border-ink text-lg flex items-center justify-center transition">${e}</button>`
+      ).join('');
+
+      const vaultGrid = $('emoji-vault-grid');
+      vaultGrid.innerHTML = EMOJI_VAULT.map(e =>
+        `<button type="button" data-pick-emoji="${e}" class="h-9 rounded-lg bg-white hover:bg-sunny border border-ink/30 text-lg flex items-center justify-center transition">${e}</button>`
+      ).join('');
+
+      const savedWrapper = $('saved-custom-emojis-wrapper');
+      const savedRow = $('saved-custom-emojis-row');
+      if (savedCustomEmojis.length > 0) {
+        savedWrapper.classList.remove('hidden');
+        savedRow.innerHTML = savedCustomEmojis.map(e =>
+          `<button type="button" data-pick-emoji="${escapeHtml(e)}" class="px-2.5 h-8 rounded-xl bg-grape/10 hover:bg-sunny border-2 border-ink text-sm font-bold flex items-center justify-center transition">${escapeHtml(e)}</button>`
+        ).join('');
+      } else {
+        savedWrapper.classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-pick-emoji]').forEach((btn) => {
+        btn.addEventListener('click', () => applyPickedEmoji(btn.getAttribute('data-pick-emoji')));
+      });
+    }
+
+    function openSnackEditorModal(editId = null) {
+      if (!isOwnerLoggedIn) return;
+      const modal = $('snack-editor-modal');
+      const title = $('snack-modal-title');
+      const form = $('snack-editor-form');
+      form.reset();
+
+      if (editId) {
+        const existing = snacksList.find(s => s.id === editId);
+        if (!existing) return;
+        title.textContent = '✏️ Edit Snack';
+        $('snack-edit-id').value = existing.id;
+        $('snack-emoji-input').value = existing.emoji || '🍿';
+        $('snack-name-input').value = existing.name || '';
+        $('snack-price-input').value = existing.price || '1.00';
+        $('snack-category-select').value = existing.category || 'Sweet Treats';
+        $('snack-stock-input').value = Math.max(0, Number(existing.stock) || 0);
+        $('snack-badge-input').value = existing.badge || '';
+        $('snack-desc-input').value = existing.description || '';
+      } else {
+        title.textContent = '➕ Add New Snack';
+        $('snack-edit-id').value = '';
+        $('snack-emoji-input').value = '🍿';
+        $('snack-stock-input').value = '10';
+        $('snack-category-select').value = 'Sweet Treats';
+      }
+
+      updateEmojiLivePreview($('snack-emoji-input').value);
+      modal.classList.remove('hidden');
+    }
+
+    function closeSnackEditorModal() {
+      $('snack-editor-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // BUYER ORDER MODAL LOGIC
+    // =========================================================================
+
+    function openOrderModal(preselectSnackId = null) {
+      $('buyer-order-form').classList.remove('hidden');
+      $('order-receipt-view').classList.add('hidden');
+      $('order-items-error').classList.add('hidden');
+      $('order-slot-error').classList.add('hidden');
+
+      if (preselectSnackId) {
+        const snack = snacksList.find(s => s.id === preselectSnackId);
+        if (snack && Number(snack.stock) > 0) {
+          const current = orderQuantities[preselectSnackId] || 0;
+          orderQuantities[preselectSnackId] = Math.min(Number(snack.stock), current + 1);
+        }
+      }
+
+      renderSlotAvailabilityUI();
+      renderOrderItemsSelector();
+      $('order-modal').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      $('order-modal').classList.add('hidden');
+    }
+
+    function renderOrderItemsSelector() {
+      const container = $('order-items-selector');
+      if (!container) return;
+      const availableSnacks = snacksList.filter(s => (Number(s.stock) || 0) > 0);
+
+      if (availableSnacks.length === 0) {
+        container.innerHTML = `<p class="text-xs font-bold text-ink/70 text-center py-3">All snacks are currently sold out! Check back soon.</p>`;
+        updateOrderTotals();
+        return;
+      }
+
+      container.innerHTML = availableSnacks.map((snack) => {
+        const maxStock = Math.max(0, Number(snack.stock) || 0);
+        const qty = Math.min(maxStock, orderQuantities[snack.id] || 0);
+        orderQuantities[snack.id] = qty;
+
+        return `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl border-2 ${qty > 0 ? 'bg-sunny/30 border-ink' : 'bg-cream border-ink/20'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-2xl shrink-0">${escapeHtml(snack.emoji || '🍿')}</span>
+              <div class="min-w-0">
+                <p class="font-display font-bold text-sm text-ink truncate">${escapeHtml(snack.name)}</p>
+                <p class="text-[11px] font-extrabold text-ink/70">$${escapeHtml(snack.price)} each • ${maxStock} left</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-order-minus="${escapeHtml(snack.id)}" class="w-8 h-8 rounded-lg bg-white border-2 border-ink font-black text-base hover:bg-coral hover:text-white transition">−</button>
+              <span class="w-6 text-center font-display font-bold text-base">${qty}</span>
+              <button type="button" data-order-plus="${escapeHtml(snack.id)}" ${qty >= maxStock ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-tealpop border-2 border-ink font-black text-base hover:bg-emerald-400 disabled:opacity-40 transition">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-order-minus]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-order-minus');
+          orderQuantities[id] = Math.max(0, (orderQuantities[id] || 0) - 1);
+          renderOrderItemsSelector();
+        });
+      });
+
+      container.querySelectorAll('[data-order-plus]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-order-plus');
+          const snack = snacksList.find(s => s.id === id);
+          const maxStock = snack ? Math.max(0, Number(snack.stock) || 0) : 0;
+          orderQuantities[id] = Math.min(maxStock, (orderQuantities[id] || 0) + 1);
+          renderOrderItemsSelector();
+        });
+      });
+
+      updateOrderTotals();
+    }
+
+    function updateOrderTotals() {
+      let totalCount = 0;
+      let totalCost = 0;
+
+      snacksList.forEach((snack) => {
+        const qty = orderQuantities[snack.id] || 0;
+        if (qty > 0) {
+          totalCount += qty;
+          const unitPrice = parseFloat(String(snack.price).replace(/[^0-9.]/g, '')) || 0;
+          totalCost += unitPrice * qty;
+        }
+      });
+
+      $('order-selected-count').textContent = `${totalCount} item${totalCount === 1 ? '' : 's'} selected`;
+      $('order-total-display').textContent = `$${totalCost.toFixed(2)}`;
+
+      const navBadge = $('nav-cart-badge');
+      if (totalCount > 0) {
+        navBadge.textContent = String(totalCount);
+        navBadge.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // DATA CRUD ACTIONS (Real-Time Firestore Sync Across All Tabs & Devices)
+    // =========================================================================
+
+    async function persistOwnerProfile() {
+      if (firebaseInitPromise) await firebaseInitPromise;
+      if (!firebaseReady || !db || !firebaseUser) return;
+      try {
+        await setDoc(
+          doc(db, 'artifacts', appId, 'users', firebaseUser.uid, 'settings', 'ownerAuth'),
+          {
+            isOwner: isOwnerLoggedIn,
+            savedCustomEmojis,
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.warn('Owner profile sync info:', err);
+      }
+    }
+
+    async function handleSaveSnack(e) {
+      e.preventDefault();
+      if (!isOwnerLoggedIn) return;
+      if (firebaseInitPromise) await firebaseInitPromise;
+
+      const editId = $('snack-edit-id').value.trim();
+      const payload = {
+        emoji: ($('snack-emoji-input').value || '🍿').trim() || '🍿',
+        name: $('snack-name-input').value.trim(),
+        price: $('snack-price-input').value.trim().replace(/^\$/, '') || '1.00',
+        category: $('snack-category-select').value,
+        stock: Math.max(0, parseInt($('snack-stock-input').value, 10) || 0),
+        badge: $('snack-badge-input').value,
+        description: $('snack-desc-input').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      if (!payload.name) return;
+
+      if (editId) {
+        snacksList = snacksList.map(s => (s.id === editId ? { ...s, ...payload } : s));
+        if (firebaseReady && db && firebaseUser && !editId.startsWith('seed-') && !editId.startsWith('local-')) {
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'snacks', editId), payload);
+          } catch (err) {
+            console.warn('Firestore update fallback:', err);
+          }
+        }
+        showToast(`✅ Updated "${payload.name}"!`, 'bg-tealpop text-ink');
+      } else {
+        const tempId = `local-${Date.now()}`;
+        const newSnack = { ...payload, createdAt: Date.now() };
+        snacksList.unshift({ id: tempId, ...newSnack });
+        if (firebaseReady && db && firebaseUser) {
+          try {
+            const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'snacks'), newSnack);
+            snacksList = snacksList.map(s => (s.id === tempId ? { ...s, id: ref.id } : s));
+          } catch (err) {
+            console.warn('Firestore add fallback:', err);
+          }
+        }
+        showToast(`🎉 Added "${payload.name}" live for everyone!`, 'bg-tealpop text-ink');
+      }
+
+      closeSnackEditorModal();
+      renderSnacksMenu();
+      renderOrderItemsSelector();
+    }
+
+    async function handleQuickStockChange(snackId, delta) {
+      if (!isOwnerLoggedIn) return;
+      if (firebaseInitPromise) await firebaseInitPromise;
+      const target = snacksList.find(s => s.id === snackId);
+      if (!target) return;
+
+      const nextStock = Math.max(0, (Number(target.stock) || 0) + delta);
+      snacksList = snacksList.map(s => (s.id === snackId ? { ...s, stock: nextStock, updatedAt: Date.now() } : s));
+      renderSnacksMenu();
+      renderOrderItemsSelector();
+
+      if (firebaseReady && db && firebaseUser && !snackId.startsWith('seed-') && !snackId.startsWith('local-')) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'snacks', snackId), {
+            stock: nextStock,
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.warn('Stock sync fallback:', err);
+        }
+      }
+    }
+
+    async function handleDeleteSnack(snackId) {
+      if (!isOwnerLoggedIn) return;
+      if (firebaseInitPromise) await firebaseInitPromise;
+      const target = snacksList.find(s => s.id === snackId);
+      snacksList = snacksList.filter(s => s.id !== snackId);
+      renderSnacksMenu();
+      renderOrderItemsSelector();
+      showToast(`🗑️ Removed "${target ? target.name : 'snack'}"`, 'bg-coral text-white');
+
+      if (firebaseReady && db && firebaseUser && !snackId.startsWith('seed-') && !snackId.startsWith('local-')) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'snacks', snackId));
+        } catch (err) {
+          console.warn('Delete sync fallback:', err);
+        }
+      }
+    }
+
+    async function handlePostUpdate(e) {
+      e.preventDefault();
+      if (!isOwnerLoggedIn) return;
+      if (firebaseInitPromise) await firebaseInitPromise;
+      const msg = $('update-message-input').value.trim();
+      const tag = $('update-tag-select').value;
+      if (!msg) return;
+
+      const tempId = `upd-${Date.now()}`;
+      const newUpdate = {
+        tag,
+        message: msg,
+        createdAt: Date.now()
+      };
+
+      updatesList.unshift({ id: tempId, ...newUpdate });
+      $('update-message-input').value = '';
+      renderUpdatesFeed();
+      showToast('📢 Menu update posted live!', 'bg-sunny text-ink');
+
+      if (firebaseReady && db && firebaseUser) {
+        try {
+          const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'updates'), newUpdate);
+          updatesList = updatesList.map(u => (u.id === tempId ? { ...u, id: ref.id } : u));
+        } catch (err) {
+          console.warn('Update post fallback:', err);
+        }
+      }
+    }
+
+    async function handleDeleteUpdate(updateId) {
+      if (!isOwnerLoggedIn) return;
+      if (firebaseInitPromise) await firebaseInitPromise;
+      updatesList = updatesList.filter(u => u.id !== updateId);
+      renderUpdatesFeed();
+      showToast('🗑️ Announcement deleted', 'bg-ink text-white');
+
+      if (firebaseReady && db && firebaseUser && !updateId.startsWith('upd-')) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'updates', updateId));
+        } catch (err) {
+          console.warn('Delete update fallback:', err);
+        }
+      }
+    }
+
+    async function handleSubmitOrder(e) {
+      e.preventDefault();
+      if (firebaseInitPromise) await firebaseInitPromise;
+      const buyerName = $('order-buyer-name').value.trim();
+      const location = $('order-meet-location').value;
+      const meetTime = $('order-meet-time').value;
+
+      // Enforce per-time-slot limits: Morning (7), First break (2), Lunch (5)
+      const slotCounts = getSlotCounts();
+      if (!slotCounts[meetTime] || slotCounts[meetTime].remaining <= 0) {
+        $('order-slot-error').classList.remove('hidden');
+        renderSlotAvailabilityUI();
+        return;
+      }
+      $('order-slot-error').classList.add('hidden');
+
+      const chosenItems = [];
+      let totalCost = 0;
+
+      snacksList.forEach((snack) => {
+        const qty = orderQuantities[snack.id] || 0;
+        if (qty > 0) {
+          const unitPrice = parseFloat(String(snack.price).replace(/[^0-9.]/g, '')) || 0;
+          totalCost += unitPrice * qty;
+          chosenItems.push({
+            id: snack.id,
+            name: snack.name,
+            emoji: snack.emoji || '🍿',
+            qty,
+            price: snack.price
+          });
+        }
+      });
+
+      if (!buyerName || chosenItems.length === 0) {
+        $('order-items-error').classList.remove('hidden');
+        return;
+      }
+
+      $('order-items-error').classList.add('hidden');
+
+      const tempOrderId = `ord-${Date.now()}`;
+      const orderRecord = {
+        buyerName,
+        location,
+        meetTime,
+        items: chosenItems,
+        total: totalCost.toFixed(2),
+        ownerMessages: [],
+        createdAt: Date.now()
+      };
+
+      // Deduct stock quantities locally & in Firestore
+      chosenItems.forEach((item) => {
+        const idx = snacksList.findIndex(s => s.id === item.id);
+        if (idx !== -1) {
+          const updatedStock = Math.max(0, (Number(snacksList[idx].stock) || 0) - item.qty);
+          snacksList[idx] = { ...snacksList[idx], stock: updatedStock };
+          if (firebaseReady && db && firebaseUser && !item.id.startsWith('seed-') && !item.id.startsWith('local-')) {
+            updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'snacks', item.id), {
+              stock: updatedStock,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+        }
+      });
+
+      ordersList.unshift({ id: tempOrderId, ...orderRecord });
+      lastPlacedOrderId = tempOrderId;
+      orderQuantities = {};
+      updateOrderTotals();
+      renderSnacksMenu();
+      renderOrdersList();
+
+      if (firebaseReady && db && firebaseUser) {
+        try {
+          const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), orderRecord);
+          ordersList = ordersList.map(o => (o.id === tempOrderId ? { ...o, id: docRef.id } : o));
+          if (lastPlacedOrderId === tempOrderId) {
+            lastPlacedOrderId = docRef.id;
+          }
+          renderOrdersList();
+        } catch (err) {
+          console.warn('Order sync fallback:', err);
+        }
+      }
+
+      // Show Receipt View
+      $('buyer-order-form').classList.add('hidden');
+      $('order-receipt-view').classList.remove('hidden');
+      $('order-receipt-details').innerHTML = `
+        <div class="flex justify-between"><span>Name:</span><span class="font-black">${escapeHtml(buyerName)}</span></div>
+        <div class="flex justify-between"><span>Where to meet:</span><span class="font-black text-grape">${escapeHtml(location)}</span></div>
+        <div class="flex justify-between"><span>When to meet:</span><span class="font-black text-grape">${escapeHtml(meetTime)}</span></div>
+        <div class="border-t-2 border-dashed border-ink/20 pt-2">
+          <span class="block mb-1">Snacks Ordered:</span>
+          ${chosenItems.map(i => `<div class="flex justify-between text-xs"><span>${i.qty}× ${escapeHtml(i.emoji)} ${escapeHtml(i.name)}</span><span>$${(parseFloat(i.price) * i.qty).toFixed(2)}</span></div>`).join('')}
+        </div>
+        <div class="border-t-2 border-ink pt-2 flex justify-between text-base font-display font-bold">
+          <span>Cash Total Due:</span>
+          <span class="text-teal-700">$${totalCost.toFixed(2)} (Bills Only)</span>
+        </div>
+      `;
+      renderReceiptLiveMessages();
+
+      showToast('🎉 Order placed! Bring cash bills only!', 'bg-tealpop text-ink');
+    }
+
+    // Owner-Only Direct Message to a Buyer's Order
+    async function handleSendOwnerMessage(orderId, messageText) {
+      if (!isOwnerLoggedIn) return;
+      if (firebaseInitPromise) await firebaseInitPromise;
+      const cleanMsg = String(messageText || '').trim();
+      if (!cleanMsg) return;
+
+      const target = ordersList.find(o => o.id === orderId);
+      if (!target) return;
+
+      const existingMsgs = Array.isArray(target.ownerMessages) ? target.ownerMessages : [];
+      const updatedMsgs = [
+        ...existingMsgs,
+        { text: cleanMsg, sentAt: Date.now() }
+      ];
+
+      ordersList = ordersList.map(o =>
+        o.id === orderId ? { ...o, ownerMessages: updatedMsgs } : o
+      );
+
+      activeReplyOrderId = null;
+      renderOrdersList();
+      renderReceiptLiveMessages();
+      renderBuyerOrderStatusModal();
+      showToast(`💬 Sent message to ${target.buyerName}!`, 'bg-grape text-white');
+
+      if (firebaseReady && db && firebaseUser && !orderId.startsWith('ord-')) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), {
+            ownerMessages: updatedMsgs
+          });
+        } catch (err) {
+          console.warn('Owner message sync fallback:', err);
+        }
+      }
+    }
+
+    async function handleCompleteOrder(orderId) {
+      if (!isOwnerLoggedIn) return;
+      if (firebaseInitPromise) await firebaseInitPromise;
+      ordersList = ordersList.filter(o => o.id !== orderId);
+      renderOrdersList();
+      showToast('✅ Order marked complete!', 'bg-tealpop text-ink');
+
+      if (firebaseReady && db && firebaseUser && !orderId.startsWith('ord-')) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId));
+        } catch (err) {
+          console.warn('Complete order sync fallback:', err);
+        }
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+
+    function bindAllUIEvents() {
+      // Owner Login Modal
+      $('owner-login-btn').addEventListener('click', () => {
+        $('owner-login-error').classList.add('hidden');
+        $('owner-password-input').value = '';
+        $('owner-login-modal').classList.remove('hidden');
+        setTimeout(() => $('owner-password-input').focus(), 50);
+      });
+
+      $('close-login-modal-btn').addEventListener('click', () => $('owner-login-modal').classList.add('hidden'));
+      $('cancel-login-btn').addEventListener('click', () => $('owner-login-modal').classList.add('hidden'));
+
+      $('owner-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const entered = $('owner-password-input').value;
+        if (entered === OWNER_PASSCODE) {
+          isOwnerLoggedIn = true;
+          isVisitorPreview = false;
+          $('owner-login-modal').classList.add('hidden');
+          $('owner-login-error').classList.add('hidden');
+          updateOwnerUI();
+          showToast('👑 Welcome back, James! Owner Edit Mode unlocked.', 'bg-grape text-white');
+          await persistOwnerProfile();
+        } else {
+          $('owner-login-error').classList.remove('hidden');
+        }
+      });
+
+      $('owner-logout-btn').addEventListener('click', async () => {
+        isOwnerLoggedIn = false;
+        isVisitorPreview = false;
+        updateOwnerUI();
+        showToast('👋 Logged out of Owner Mode.', 'bg-ink text-white');
+        await persistOwnerProfile();
+      });
+
+      // Visitor Preview Toggle
+      $('toggle-visitor-preview-btn').addEventListener('click', () => {
+        isVisitorPreview = !isVisitorPreview;
+        updateOwnerUI();
+      });
+
+      $('exit-visitor-preview-btn').addEventListener('click', () => {
+        isVisitorPreview = false;
+        updateOwnerUI();
+      });
+
+      // Add / Edit Snack Modal
+      $('open-add-snack-btn').addEventListener('click', () => openSnackEditorModal(null));
+      $('close-snack-modal-btn').addEventListener('click', closeSnackEditorModal);
+      $('cancel-snack-modal-btn').addEventListener('click', closeSnackEditorModal);
+      $('snack-editor-form').addEventListener('submit', handleSaveSnack);
+
+      // Custom Emoji Studio Listeners
+      $('snack-emoji-input').addEventListener('input', (e) => updateEmojiLivePreview(e.target.value));
+      $('toggle-emoji-vault-btn').addEventListener('click', () => {
+        $('emoji-vault-panel').classList.toggle('hidden');
+      });
+      $('save-custom-emoji-btn').addEventListener('click', async () => {
+        const val = $('snack-emoji-input').value.trim();
+        if (!val) return;
+        if (!savedCustomEmojis.includes(val)) {
+          savedCustomEmojis.unshift(val);
+          renderEmojiStudio();
+          await persistOwnerProfile();
+        }
+        showToast(`⭐ Saved "${val}" to My Custom emojis!`, 'bg-sunny text-ink');
+      });
+
+      // Post Menu Update
+      $('post-update-form').addEventListener('submit', handlePostUpdate);
+
+      // Search & In-Stock Filters
+      $('menu-search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderSnacksMenu();
+      });
+      $('in-stock-only-checkbox').addEventListener('change', (e) => {
+        inStockOnly = e.target.checked;
+        renderSnacksMenu();
+      });
+      $('reset-filters-btn').addEventListener('click', () => {
+        activeCategory = 'All';
+        searchQuery = '';
+        inStockOnly = false;
+        $('menu-search-input').value = '';
+        $('in-stock-only-checkbox').checked = false;
+        renderSnacksMenu();
+      });
+
+      // Order Snacks Modal Listeners
+      $('open-order-nav-btn').addEventListener('click', () => openOrderModal(null));
+      $('open-order-hero-btn').addEventListener('click', () => openOrderModal(null));
+      $('close-order-modal-btn').addEventListener('click', closeOrderModal);
+      $('done-receipt-btn').addEventListener('click', closeOrderModal);
+      $('order-another-btn').addEventListener('click', () => openOrderModal(null));
+      $('buyer-order-form').addEventListener('submit', handleSubmitOrder);
+
+      // Order Status & Messages from James Modal Listeners
+      $('open-status-nav-btn').addEventListener('click', () => {
+        renderBuyerOrderStatusModal();
+        $('order-status-modal').classList.remove('hidden');
+      });
+      $('close-status-modal-btn').addEventListener('click', () => $('order-status-modal').classList.add('hidden'));
+      $('close-status-footer-btn').addEventListener('click', () => $('order-status-modal').classList.add('hidden'));
+      $('status-search-name').addEventListener('input', renderBuyerOrderStatusModal);
+    }
+
+    function resolveFirebaseConfig() {
+      const raw = typeof __firebase_config !== 'undefined'
+        ? __firebase_config
+        : (typeof window !== 'undefined' ? window.__firebase_config : undefined);
+      if (!raw) return null;
+      if (typeof raw === 'object') return raw;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function initCloudSync() {
+      const syncPill = $('live-sync-text');
+
+      let firebaseConfig = resolveFirebaseConfig();
+      if (!firebaseConfig) {
+        for (let attempt = 0; attempt < 6; attempt++) {
+          await new Promise(r => setTimeout(r, 250));
+          firebaseConfig = resolveFirebaseConfig();
+          if (firebaseConfig) break;
+        }
+      }
+
+      if (!firebaseConfig) {
+        if (syncPill) syncPill.textContent = 'Live Sync';
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        try {
+          await setPersistence(auth, browserLocalPersistence);
+        } catch (e) {
+          console.warn('Browser persistence info:', e);
+        }
+
+        const initialToken = typeof __initial_auth_token !== 'undefined'
+          ? __initial_auth_token
+          : (typeof window !== 'undefined' ? window.__initial_auth_token : null);
+
+        if (initialToken) {
+          try {
+            const cred = await signInWithCustomToken(auth, initialToken);
+            firebaseUser = cred.user;
+          } catch (tokenErr) {
+            const cred = await signInAnonymously(auth);
+            firebaseUser = cred.user;
+          }
+        } else {
+          const cred = await signInAnonymously(auth);
+          firebaseUser = cred.user;
+        }
+
+        if (!firebaseUser) return;
+        firebaseReady = true;
+
+        // Restore persistent Owner Login & custom emojis for James's browser
+        try {
+          const ownerSnap = await getDoc(doc(db, 'artifacts', appId, 'users', firebaseUser.uid, 'settings', 'ownerAuth'));
+          if (ownerSnap.exists()) {
+            const data = ownerSnap.data();
+            if (typeof data.isOwner === 'boolean') {
+              isOwnerLoggedIn = data.isOwner;
+            }
+            if (Array.isArray(data.savedCustomEmojis) && data.savedCustomEmojis.length > 0) {
+              savedCustomEmojis = data.savedCustomEmojis;
+              renderEmojiStudio();
+            }
+            updateOwnerUI();
+          }
+        } catch (err) {
+          console.warn('Owner session restore info:', err);
+        }
+
+        // Subscribe to public snacks collection (updates all open tabs & devices live)
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'snacks'),
+          (snap) => {
+            snacksList = snap.docs
+              .map(d => ({ ...d.data(), id: d.id }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            renderSnacksMenu();
+            renderOrderItemsSelector();
+          },
+          (err) => console.warn('Snacks listener info:', err)
+        );
+
+        // Subscribe to public updates collection
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'updates'),
+          (snap) => {
+            updatesList = snap.empty
+              ? [...SEED_UPDATES]
+              : snap.docs.map(d => ({ ...d.data(), id: d.id }));
+            renderUpdatesFeed();
+          },
+          (err) => console.warn('Updates listener info:', err)
+        );
+
+        // Subscribe to public orders collection
+        onSnapshot(
+          collection(db, 'artifacts', appId, 'public', 'data', 'orders'),
+          (snap) => {
+            ordersList = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+            renderOrdersList();
+            renderReceiptLiveMessages();
+            renderBuyerOrderStatusModal();
+          },
+          (err) => console.warn('Orders listener info:', err)
+        );
+
+        if (syncPill) syncPill.textContent = 'Live Cloud Sync';
+      } catch (err) {
+        console.warn('Running in standalone mode:', err);
+      }
+    }
+
+    // Boot immediately so UI, styling, and buttons work right away
+    populateCategoryDropdown();
+    renderEmojiStudio();
+    bindAllUIEvents();
+    updateOwnerUI();
+    firebaseInitPromise = initCloudSync();
+  </script>
+</body>
+</html>
